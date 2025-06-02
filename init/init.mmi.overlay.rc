@@ -59,3 +59,12 @@ on post-fs && property:ro.vendor.build.motfactory=1
 
 on property:sys.boot_completed=1 && property:ro.build.type=userdebug
     stop llkd-${ro.debuggable:-0}
+
+service capsense_reset /vendor/bin/capsense_reset
+   class core
+   user system
+   group system input
+   disabled
+
+on property:sys.boot_completed=1
+    start capsense_reset
