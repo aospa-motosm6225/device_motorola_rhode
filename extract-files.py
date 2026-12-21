@@ -20,8 +20,12 @@ from extract_utils.main import (
 )
 
 namespace_imports = [
+    'hardware/motorola',
     'vendor/motorola/sm6225-common',
-    'vendor/qcom/opensource/display',
+    'vendor/qcom/common/system/perf',
+    'vendor/qcom/common/vendor/perf',
+    'vendor/qcom/common/vendor/media/legacy',
+    'hardware/qcom/display/gralloc',
 ]
 
 lib_fixups: lib_fixups_user_type = {
@@ -29,8 +33,10 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
-    'vendor/etc/init/android.hardware.nfc@1.2-service.sec.rc': blob_fixup()
-        .regex_replace('sec', 'samsung')
+    'vendor/etc/init/android.hardware.nfc@1.2-service.samsung.vendor.rc': blob_fixup()
+        .regex_replace(r'vendor\.(?:sec|samsung)_nfc_hal_service', 'nfc_hal_service')
+        .regex_replace(r'service\.sec', 'service.samsung')
+        .regex_replace(r'nfc=sec\b', 'nfc=samsung')
         .regex_replace('class hal', 'override\n    class hal'),
     (
         'vendor/lib64/camera/components/com.qti.node.gpu.so',
