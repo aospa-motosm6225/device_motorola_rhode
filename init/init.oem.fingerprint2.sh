@@ -89,8 +89,11 @@ function start_hal_service(){
     setprop $prop_fps_status $FPS_STATUS_NONE
     setprop $prop_fps_ident $FPS_STATUS_NONE
 
-    insmod ${kernel_so_list[$1]}
-    sleep 1
+    local loaded=0
+    if [ -f "${kernel_so_list[$1]}" ] && insmod "${kernel_so_list[$1]}"; then
+        loaded=1
+        sleep 1
+    fi
     setprop $prop_fps_ident ${vendor_list[$1]}
 
     log "start ${hal_list[$1]}"
@@ -113,9 +116,11 @@ function start_hal_service(){
         return 0
     fi
 
-    log "start ${hal_list[$1]} hal failed, remove kernel so: ${kernel_so_name_list[$1]} "
+    log "start ${hal_list[$1]} hal failed"
     setprop ctl.stop ${hal_list[$1]}
-    rmmod ${kernel_so_name_list[$1]}
+    if [ "$loaded" = 1 ]; then
+        rmmod "${kernel_so_name_list[$1]}"
+    fi
     sleep 0.1
     # if failed,return 255
     return 255
@@ -158,11 +163,6 @@ fi
 for temp_vendor_index in $(seq 0 $last_vendor_index)
 do
     if [ $temp_vendor_index == $vendor_index ]; then
-        continue
-    fi
-
-    if [ ! -e ${kernel_so_list[$temp_vendor_index]} ]; then
-        log "does not exist ${kernel_so_list[$temp_vendor_index]},ignore this fingerprint sensor"
         continue
     fi
 
